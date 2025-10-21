@@ -1,0 +1,17 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: prometheus
+  namespace: monitoring
+spec:
+  entryPoints:
+    - web
+    - websecure
+  routes:
+    - match: Host(`prometheus.yasinbayat.com`)
+      kind: Rule
+      services:
+        - name: prometheus
+          port: 80
+  tls:
+    secretName: prometheus-tls-secret

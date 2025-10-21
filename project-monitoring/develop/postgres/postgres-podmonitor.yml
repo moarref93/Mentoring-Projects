@@ -1,0 +1,18 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  namespace: monitoring
+  name: postgres
+  labels:
+    app: postgres
+spec:
+  selector:
+    matchLabels:
+      app: postgres
+
+  namespaceSelector:
+    matchNames:
+      - develop
+
+  podMetricsEndpoints:
+  - port: metrics

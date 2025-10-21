@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: crashy
+  namespace: tech
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: crashy
+  template:
+    metadata:
+      labels:
+        app: crashy
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8081"      # change to the actual port your container exposes
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+      - name: crashy
+        image: busybox:glibc
+        ports:
+          - containerPort: 8081
+            name: metrics
+        args:
+          - sh
+          - -c
+          - "echo boom && exit 1"
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "250m"
+          limits:
+            memory: "128Mi"
+            cpu: "500m"
+        livenessProbe:
+          exec:
+            command:
+              - sh
+              - -c
+              - "false"
+          initialDelaySeconds: 5
+          periodSeconds: 5
+
+       

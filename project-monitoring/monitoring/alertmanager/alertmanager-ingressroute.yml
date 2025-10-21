@@ -1,0 +1,17 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: alertmanager
+  namespace: monitoring
+spec:
+  entryPoints:
+    - web
+    - websecure
+  routes:
+    - match: Host(`alertmanager.yasinbayat.com`)
+      kind: Rule
+      services:
+        - name: alertmanager
+          port: 9093
+  tls:
+    secretName: prometheus-tls-secret

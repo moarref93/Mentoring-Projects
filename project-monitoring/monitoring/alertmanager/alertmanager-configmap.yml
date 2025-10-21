@@ -1,0 +1,41 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: alertmanager-config
+  namespace: monitoring
+data:
+  alertmanager.yml: |
+    global:
+      resolve_timeout: 5m
+    route:
+      #     group_by: ['alertname']
+      #     group_wait: 30s
+      #     group_interval: 5m
+      #     repeat_interval: 12h
+      #     receiver: 'email'
+      #     receivers:
+      #     - name: 'email'
+      #       email_configs:
+      #         - to: 'yasin.byt.77@gmail.com'
+      #           from: 'yasinbayat137752@gmail.com'
+      #           smarthost: 'smtp.gmail.com:587'
+      #           auth_username: 'alert@yasinbayat.com'
+      #           auth_password: 'sikrabuqgntljmst'
+      #     
+      receiver: webhook-receiver
+      group_by: ['alertname','namespace']
+      group_wait: 30s
+      group_interval: 1m
+      repeat_interval: 1m
+    
+      # (Optional) Example subrouting: send only CrashLoop alerts to webhook
+      routes:
+        - receiver: webhook-receiver
+          matchers:
+            - alertname="KubePodCrashLooping"
+    
+    receivers:
+      - name: webhook-receiver
+        webhook_configs:
+          - url: "https://limited-accountant-33.webhook.cool"
+            send_resolved: true      

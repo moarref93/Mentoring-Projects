@@ -1,0 +1,253 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus
+  namespace: monitoring
+data:
+  prometheus.yml: |-
+    global:
+      scrape_interval: 15s
+      evaluation_interval: 15s
+
+    scrape_configs:
+      - job_name: blackbox
+        metrics_path: /probe   # if you intend to probe URLs, this is usually /probe
+        params:
+          module: [http_endpoint]
+        static_configs:
+          - targets:
+              - google.com
+              - https://google.com
+              - https://prometheus.yasinbayat.com
+              - https://grafana.yasinbayat.com/login
+        relabel_configs:
+          - source_labels: [__address__]
+            target_label: __param_target
+          - source_labels: [__param_target]
+            target_label: target
+          - source_labels: [__param_target]
+            target_label: instance
+          - target_label: __address__
+            replacement: blackbox-exporter.ops.svc.cluster.local:9115
+      - job_name: 'kube-state-metrics'
+        static_configs:
+          - targets: ['kube-state-metrics.monitoring.svc.cluster.local:8080']
+
+      - job_name: 'crashy-app-pods'
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names: [tech]
+        relabel_configs:
+          - action: keep
+            source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+            regex: "true"
+          - action: keep
+            source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_port]
+            regex: \d+
+          - action: keep
+            source_labels: [__meta_kubernetes_pod_phase]
+            regex: Running|Pending|Failed|Unknown 
+          - action: replace
+            source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+            target_label: __metrics_path__
+            regex: (.+)
+          - action: replace
+            source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+            target_label: __address__
+            regex: ([^:]+)(?::\d+)?;(\d+)
+            replacement: ${1}:$2
+          - action: keep
+            source_labels: [__meta_kubernetes_pod_label_app]
+            regex: crashy
+          - action: replace
+            source_labels: [__meta_kubernetes_namespace]
+            target_label: namespace
+          - action: replace
+            source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
+          - action: replace
+            source_labels: [__meta_kubernetes_pod_node_name]
+            target_label: node
+
+      - job_name: 'rabbitmq-exporter-pods'
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names: [develop]
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+            action: keep
+            regex: "true"
+          - source_labels: [__meta_kubernetes_pod_phase]
+            action: keep
+            regex: Running
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+            action: replace
+            target_label: __metrics_path__
+            regex: (.+)
+          - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+            action: replace
+            target_label: __address__
+            regex: ([^:]+)(?::\d+)?;(\d+)
+            replacement: ${1}:$2
+          - source_labels: [__meta_kubernetes_pod_label_app]
+            action: keep
+            regex: rabbitmq
+          - source_labels: [__meta_kubernetes_namespace]
+            target_label: namespace
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
+          - source_labels: [__meta_kubernetes_pod_node_name]
+            target_label: node
+
+      - job_name: 'mongodb-exporter-pods'
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names: [develop]
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+            action: keep
+            regex: "true"
+          - source_labels: [__meta_kubernetes_pod_container_init]
+            action: drop
+            regex: "true"
+          - source_labels: [__meta_kubernetes_pod_phase]
+            action: keep
+            regex: Running
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+            action: replace
+            target_label: __metrics_path__
+            regex: (.+)
+          - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+            action: replace
+            target_label: __address__
+            regex: ([^:]+)(?::\d+)?;(\d+)
+            replacement: ${1}:$2
+          - source_labels: [__meta_kubernetes_pod_label_app]
+            action: keep
+            regex: mongodb
+          - source_labels: [__meta_kubernetes_namespace]
+            target_label: namespace
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
+          - source_labels: [__meta_kubernetes_pod_node_name]
+            target_label: node
+
+      - job_name: 'redis-exporter-pods'
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names: [develop]
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+            action: keep
+            regex: "true"
+          - source_labels: [__meta_kubernetes_pod_container_init]
+            action: drop
+            regex: "true"
+          - source_labels: [__meta_kubernetes_pod_phase]
+            action: keep
+            regex: Running
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+            action: replace
+            target_label: __metrics_path__
+            regex: (.+)
+          - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+            action: replace
+            target_label: __address__
+            regex: ([^:]+)(?::\d+)?;(\d+)
+            replacement: ${1}:$2
+          - source_labels: [__meta_kubernetes_pod_label_app]
+            action: keep
+            regex: redis
+          - source_labels: [__meta_kubernetes_namespace]
+            target_label: namespace
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
+          - source_labels: [__meta_kubernetes_pod_node_name]
+            target_label: node
+
+      - job_name: 'postgres-exporter-pods'
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names: [develop]
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+            action: keep
+            regex: "true"
+          - source_labels: [__meta_kubernetes_pod_container_init]
+            action: drop
+            regex: "true"
+          - source_labels: [__meta_kubernetes_pod_phase]
+            action: keep
+            regex: Running
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+            action: replace
+            target_label: __metrics_path__
+            regex: (.+)
+          - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+            action: replace
+            target_label: __address__
+            regex: ([^:]+)(?::\d+)?;(\d+)
+            replacement: ${1}:$2
+          - source_labels: [__meta_kubernetes_pod_label_app]
+            action: keep
+            regex: postgres
+          - source_labels: [__meta_kubernetes_namespace]
+            target_label: namespace
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
+          - source_labels: [__meta_kubernetes_pod_node_name]
+            target_label: node
+
+      - job_name: 'prometheus'
+        static_configs:
+          - targets: ['localhost:9090']
+
+      - job_name: 'redis'
+        static_configs:
+          - targets: ['redis.develop.svc.cluster.local:9121']
+
+      - job_name: 'rabbitMQ'
+        static_configs:
+          - targets: ['rabbitMQ.develop.svc.cluster.local:9419']
+
+      - job_name: 'postgres'
+        static_configs:
+          - targets: ['postgres.develop.svc.cluster.local:9187']
+
+      - job_name: 'mongodb'
+        static_configs:
+          - targets: ['mongodb.develop.svc.cluster.local:9216']
+
+      - job_name: 'kubernetes-nodes'
+        kubernetes_sd_configs:
+          - role: node
+
+    alerting:
+      alertmanagers:
+        - static_configs:
+            - targets: ['alertmanager.monitoring.svc.cluster.local:9093']
+
+    rule_files: []   # disable file imports, since we’re embedding rules
+
+  rule_groups:
+  - name: kubernetes-pod-health
+    interval: 30s
+    rules:
+      - alert: KubePodCrashLooping
+        expr: |
+          max_over_time(
+            kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff"}[5m]
+          ) == 1
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Pod in CrashLoopBackOff ({{ $labels.namespace }}/{{ $labels.pod }})"
+          description: |
+            Container {{ $labels.container }} in pod {{ $labels.pod }} (ns: {{ $labels.namespace }})
+            is in CrashLoopBackOff for at least 10 minutes.

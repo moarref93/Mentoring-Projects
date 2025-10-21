@@ -1,0 +1,25 @@
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: podinfo
+      namespace: podinfo
+    spec:
+      replicas: 1
+      selector:
+        matchLabels:
+          app: podinfo
+      template:
+        metadata:
+          labels:
+            app: podinfo
+        spec:
+          containers:
+          - name: podinfo
+            image: stefanprodan/podinfo:latest # Or a specific version
+            ports:
+            - containerPort: 9898
+            env: # Example: using environment variables for configuration
+            - name: PODINFO_UI_COLOR
+              value: "blue"
+            - name: PODINFO_MESSAGE
+              value: "Hello from Podinfo!"
