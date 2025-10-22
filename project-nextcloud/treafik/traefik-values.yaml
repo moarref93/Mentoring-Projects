@@ -1,0 +1,12 @@
+entryPoints:
+  web:
+    address: ":80"
+  websecure:
+    address: ":443"
+
+dashboard:
+  enabled: true
+
+ingressRoute:
+  dashboard:
+    enabled: true
