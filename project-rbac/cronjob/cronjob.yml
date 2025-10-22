@@ -1,0 +1,30 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: hello
+  namespace: share
+spec:
+  schedule: "* * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: hello
+            image: curlimages/curl:latest
+            imagePullPolicy: IfNotPresent
+            args:
+            - curl
+            - -L
+            - -v
+            - http://http-echo.backend.svc.cluster.local
+            - -o
+            - /logs/health_$(date +%Y%m%d_%H%M%S).log
+            volumeMounts:
+            - name: logs
+              mountPath: /logs
+          restartPolicy: OnFailure
+          volumes:
+          - name: logs
+            persistentVolumeClaim:
+              claimName: logs-data

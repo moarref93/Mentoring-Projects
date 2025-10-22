@@ -1,0 +1,15 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: nginx
+  namespace: frontend
+spec:
+  entryPoints:
+    - web
+  routes:
+    - match: Host(`nginx.yasinbayat.com`)
+      kind: Rule
+      services:
+        - name: nginx
+          port: 80
+
